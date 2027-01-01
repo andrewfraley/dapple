@@ -4,7 +4,7 @@
 # ---- build the React UI ----------------------------------------------------
 # The output is static files, so build it natively even for an arm64 image
 # rather than running npm under emulation.
-FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d73bde88481a AS ui
+FROM --platform=$BUILDPLATFORM node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS ui
 
 WORKDIR /ui
 COPY frontend/package.json frontend/package-lock.json* ./
@@ -16,14 +16,14 @@ RUN npm run build
 # uv.lock turned into a plain requirements file with hashes, so the runtime
 # image installs exactly what CI tested and doesn't need uv itself. The lock
 # covers every platform, so this only runs once.
-FROM --platform=$BUILDPLATFORM python:3.12-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1 AS lock
+FROM --platform=$BUILDPLATFORM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS lock
 
 COPY --from=ghcr.io/astral-sh/uv:0.12.9@sha256:8b940d3a9d65bed080436972241af2e21c84b5e8c9193f7014ed71479ee795ff /uv /bin/uv
 COPY pyproject.toml uv.lock ./
 RUN uv export --frozen --no-emit-project --no-dev -o /requirements.txt
 
 # ---- runtime ---------------------------------------------------------------
-FROM python:3.12-slim@sha256:a6e34c598f2467ed0e9a8d349809fcd8b5c603269512df273a0bb1784edc11b1
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
